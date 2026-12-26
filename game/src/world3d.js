@@ -11,10 +11,13 @@ import {
   createEnemyMesh,
   createFlutedPillar,
   createHeroMesh,
+  createLancetWindow,
   createLootMesh,
   createShrineMesh,
   createSpanningArch,
   createStairsMesh,
+  createTreasureHoard,
+  createWallReliquary,
 } from './meshes.js';
 import { createTextures } from './textures.js';
 
@@ -33,17 +36,17 @@ export function createWorld3D(canvas) {
   renderer.toneMappingExposure = 1.2;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PALETTE.fog);
-  scene.fog = new THREE.FogExp2(PALETTE.fog, 0.02);
+  scene.background = new THREE.Color(0x101624);
+  scene.fog = new THREE.FogExp2(0x101624, 0.022);
 
   const camera = new THREE.PerspectiveCamera(49, window.innerWidth / window.innerHeight, 0.5, 110);
   const textures = createTextures(101);
   const mats = buildMaterials(textures);
 
-  const hemi = new THREE.HemisphereLight(PALETTE.skyFill, PALETTE.groundBounce, 1.15);
+  const hemi = new THREE.HemisphereLight(PALETTE.skyFill, PALETTE.groundBounce, 1.08);
   scene.add(hemi);
 
-  const moonDir = new THREE.DirectionalLight(PALETTE.moonlight, 1.0);
+  const moonDir = new THREE.DirectionalLight(PALETTE.moonlight, 1.15);
   moonDir.position.set(-18, 28, -14);
   moonDir.castShadow = true;
   moonDir.shadow.mapSize.set(1024, 1024);
@@ -268,24 +271,35 @@ export function createWorld3D(canvas) {
         levelGroup.add(runner);
       }
 
-      // Stained-glass lancet windows framed inside carved 3D stone masonry jambs!
+      // Pointed Gothic stained-glass lancet windows framed in 3D stone masonry!
       const northWallZ = gridToWorld(r.cx, r.y - 1).z + TILE_SIZE * 0.52;
       const winOffsets = r.kind === ROOM_KIND.ENTRANCE ? [-3.4, 3.4] : r.kind === ROOM_KIND.BOSS ? [-4.4, 4.4] : [0];
       for (const ox of winOffsets) {
-        const wf = new THREE.Group();
-        const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 4.2), mats.windowGlass);
-        wf.add(pane);
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.26, 0.34), mats.pillar);
-        sill.position.y = -2.14;
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.3, 0.3), mats.gold);
-        lintel.position.y = 2.16;
-        const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.5, 0.28), mats.pillar);
-        jambL.position.x = -1.32;
-        const jambR = jambL.clone();
-        jambR.position.x = 1.32;
-        wf.add(sill, lintel, jambL, jambR);
-        wf.position.set(center.x + ox, 4.35, northWallZ + 0.04);
+        const wf = createLancetWindow(mats);
+        wf.position.set(center.x + ox, 4.45, northWallZ + 0.06);
         levelGroup.add(wf);
+      }
+
+      // Wall reliquaries tucked onto side walls for dense gothic silhouette detail
+      const westWallX = gridToWorld(r.x - 1, r.cy).x + TILE_SIZE * 0.54;
+      const eastWallX = gridToWorld(r.x + r.w, r.cy).x - TILE_SIZE * 0.54;
+      for (const [rx, ry, rotY] of [
+        [westWallX, center.z, Math.PI * 0.5],
+        [eastWallX, center.z, -Math.PI * 0.5],
+      ]) {
+        const rel = createWallReliquary(mats);
+        rel.position.set(rx, 3.3, ry);
+        rel.rotation.y = rotY;
+        levelGroup.add(rel);
+      }
+
+      // Overflowing gold/chalice/gem treasure hoards in the Reliquary Vault!
+      if (r.kind === ROOM_KIND.VAULT) {
+        for (const [hx, hz] of [[-2.4, -3.6], [2.4, -3.6], [-4.4, -1.6], [3.8, -0.8]]) {
+          const hoard = createTreasureHoard(mats);
+          hoard.position.set(center.x + hx, 0, center.z + hz);
+          levelGroup.add(hoard);
+        }
       }
 
       // Decorative wooden barrels tucked in safe room corners
@@ -312,7 +326,24 @@ export function createWorld3D(canvas) {
         const bz = createBrazier(mats, roomLightColor);
         bz.group.position.set(pos.x, 0, pos.z);
         levelGroup.add(bz.group);
-        braziers.push({ ...bz, phase: b.tx * 0.7 + b.ty * 1.3, baseIntensity: r.kind === ROOM_KIND.BOSS ? 19 : 14 });
+        // Ambient rising warm ember sparks hovering above each brazier
+        const embers = [];
+        for (let k = 0; k < 4; k++) {
+          const em = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: textures.glowMap,
+              color: roomLightColor,
+              transparent: true,
+              opacity: 0.85,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false,
+            })
+          );
+          em.scale.set(0.24, 0.24, 1);
+          bz.group.add(em);
+          embers.push(em);
+        }
+        braziers.push({ ...bz, embers, phase: b.tx * 0.7 + b.ty * 1.3, baseIntensity: r.kind === ROOM_KIND.BOSS ? 19 : 14 });
       }
 
       for (const bn of r.banners) {
@@ -515,8 +546,19 @@ export function createWorld3D(canvas) {
 
     for (const bz of braziers) {
       const f = 1 + Math.sin(time * 11 + bz.phase) * 0.14 + Math.cos(time * 17 + bz.phase) * 0.08;
-      bz.flame.scale.set(1.08, 1.08 * f, 1.08);
+      bz.flame.scale.set(1.12, 1.12 * f, 1.12);
       bz.light.intensity = bz.baseIntensity * (0.9 + f * 0.12);
+      if (bz.embers) {
+        bz.embers.forEach((em, idx) => {
+          const cyc = (time * 0.75 + bz.phase + idx * 0.25) % 1;
+          em.position.set(
+            Math.sin(cyc * 9 + idx * 2.1 + bz.phase) * (0.18 + cyc * 0.34),
+            1.85 + cyc * 2.4,
+            Math.cos(cyc * 7 + idx * 1.7) * (0.16 + cyc * 0.28)
+          );
+          em.material.opacity = (1 - cyc) * 0.9;
+        });
+      }
     }
     for (let i = 0; i < sconceFlames.length; i++) {
       sconceFlames[i].scale.y = 0.52 * (0.9 + Math.sin(time * 13 + i) * 0.2);

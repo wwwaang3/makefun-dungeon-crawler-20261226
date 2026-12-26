@@ -72,11 +72,15 @@ export function stageShot(shotName, state, world3d) {
     state.time = 2.8;
 
     const hallEnemies = state.enemies.filter((e) => !e.boss).slice(0, 3);
+    // Keep the staggered Skeleton Knight well clear of the central brazier flame!
     const slots = [
-      [center.x - 0.1, center.z - 0.2, true],
-      [center.x + 2.7, center.z - 1.2, false],
-      [center.x - 3.0, center.z - 1.9, true],
+      [center.x - 1.5, center.z + 1.2, true],
+      [center.x + 2.4, center.z - 0.8, false],
+      [center.x - 3.4, center.z - 1.4, true],
     ];
+    p.x = center.x - 3.0;
+    p.z = center.z + 3.2;
+    p.yaw = Math.PI - 0.62;
     hallEnemies.forEach((e, idx) => {
       const s = slots[idx];
       e.x = s[0];
@@ -87,12 +91,12 @@ export function stageShot(shotName, state, world3d) {
       e.hitFlash = idx === 0 ? 0.12 : 0;
       if (idx === 0) e.hp = Math.round(e.maxHp * 0.38);
     });
-    addLoot(state, 'gold', center.x + 1.6, center.z + 1.9, 30);
-    addLoot(state, 'potion', center.x - 2.6, center.z + 1.8, 1);
-    pushFloat(state, '-54 CRIT!', center.x - 0.1, 2.75, center.z - 0.2, 'crit', 0.9);
-    pushFloat(state, '-32', center.x + 2.7, 2.6, center.z - 1.2, 'hit', 0.85);
-    world3d.spawnBurst(center.x + 0.1, 1.4, center.z + 0.3, 0xffc852, 20, 4.2);
-    world3d.spawnBurst(center.x - 0.5, 1.35, center.z + 0.5, 0x62f7e8, 12, 3.4);
+    addLoot(state, 'gold', center.x + 1.4, center.z + 2.4, 30);
+    addLoot(state, 'potion', center.x - 0.3, center.z + 3.1, 1);
+    pushFloat(state, '-54 CRIT!', center.x - 1.5, 2.75, center.z + 1.2, 'crit', 0.9);
+    pushFloat(state, '-32', center.x + 2.4, 2.6, center.z - 0.8, 'hit', 0.85);
+    world3d.spawnBurst(center.x - 1.3, 1.4, center.z + 1.4, 0xffc852, 22, 4.4);
+    world3d.spawnBurst(center.x - 1.8, 1.35, center.z + 1.6, 0x62f7e8, 14, 3.6);
     world3d.setCamera(
       { x: center.x + 3.8, y: 6.4, z: center.z + 8.0 },
       { x: center.x - 0.2, y: 1.5, z: center.z - 0.8 }
