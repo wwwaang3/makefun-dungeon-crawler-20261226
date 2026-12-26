@@ -13,11 +13,14 @@ import {
   createHeroMesh,
   createLancetWindow,
   createLootMesh,
+  createOctagonalDais,
+  createSarcophagus,
+  createShatteredBell,
   createShrineMesh,
   createSpanningArch,
   createStairsMesh,
   createTreasureHoard,
-  createWallReliquary,
+  createWallAlcove,
 } from './meshes.js';
 import { createTextures } from './textures.js';
 
@@ -33,26 +36,28 @@ export function createWorld3D(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x101624);
-  scene.fog = new THREE.FogExp2(0x101624, 0.022);
+  scene.background = new THREE.Color(0x090d16);
+  scene.fog = new THREE.FogExp2(0x090d16, 0.024);
 
-  const camera = new THREE.PerspectiveCamera(49, window.innerWidth / window.innerHeight, 0.5, 110);
+  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 110);
   const textures = createTextures(101);
   const mats = buildMaterials(textures);
 
-  const hemi = new THREE.HemisphereLight(PALETTE.skyFill, PALETTE.groundBounce, 1.08);
+  // Moody dark-fantasy shadow contrast: low indigo twilight fill vs crisp moonlight key shadow!
+  const hemi = new THREE.HemisphereLight(0x4f78b8, 0x241610, 0.34);
   scene.add(hemi);
 
-  const moonDir = new THREE.DirectionalLight(PALETTE.moonlight, 1.15);
-  moonDir.position.set(-18, 28, -14);
+  const moonDir = new THREE.DirectionalLight(0x7cb4f8, 0.72);
+  moonDir.position.set(-16, 26, -12);
   moonDir.castShadow = true;
-  moonDir.shadow.mapSize.set(1024, 1024);
+  moonDir.shadow.mapSize.set(2048, 2048);
+  moonDir.shadow.bias = -0.0005;
   moonDir.shadow.camera.near = 2;
   moonDir.shadow.camera.far = 85;
-  const sd = 30;
+  const sd = 34;
   moonDir.shadow.camera.left = -sd;
   moonDir.shadow.camera.right = sd;
   moonDir.shadow.camera.top = sd;
@@ -271,33 +276,74 @@ export function createWorld3D(canvas) {
         levelGroup.add(runner);
       }
 
-      // Pointed Gothic stained-glass lancet windows framed in 3D stone masonry!
+      // Pointed Gothic stained-glass lancets OR grand circular Rose Window in the Vault Sanctuary!
       const northWallZ = gridToWorld(r.cx, r.y - 1).z + TILE_SIZE * 0.52;
-      const winOffsets = r.kind === ROOM_KIND.ENTRANCE ? [-3.4, 3.4] : r.kind === ROOM_KIND.BOSS ? [-4.4, 4.4] : [0];
-      for (const ox of winOffsets) {
-        const wf = createLancetWindow(mats);
-        wf.position.set(center.x + ox, 4.45, northWallZ + 0.06);
-        levelGroup.add(wf);
+      if (r.kind === ROOM_KIND.VAULT) {
+        const rose = new THREE.Group();
+        rose.add(new THREE.Mesh(new THREE.CircleGeometry(2.75, 28), mats.roseGlass));
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.24, 8, 28), mats.pillar);
+        rose.add(rim);
+        const roseLight = new THREE.PointLight(0x52c2ff, 18, 15, 1.5);
+        roseLight.position.z = 1.6;
+        rose.add(roseLight);
+        rose.position.set(center.x, 4.7, northWallZ + 0.08);
+        levelGroup.add(rose);
+
+        const dais = createOctagonalDais(mats);
+        dais.position.set(center.x, 0, center.z - 2.4);
+        levelGroup.add(dais);
+      } else {
+        const winOffsets = r.kind === ROOM_KIND.ENTRANCE ? [-3.4, 3.4] : r.kind === ROOM_KIND.BOSS ? [-4.4, 4.4] : [0];
+        for (const ox of winOffsets) {
+          const wf = createLancetWindow(mats);
+          wf.position.set(center.x + ox, 4.45, northWallZ + 0.06);
+          levelGroup.add(wf);
+        }
       }
 
-      // Wall reliquaries tucked onto side walls for dense gothic silhouette detail
+      // Recessed buttressed iron-grate crypt alcoves + stone sarcophagi replacing plain flat walls!
       const westWallX = gridToWorld(r.x - 1, r.cy).x + TILE_SIZE * 0.54;
       const eastWallX = gridToWorld(r.x + r.w, r.cy).x - TILE_SIZE * 0.54;
-      for (const [rx, ry, rotY] of [
-        [westWallX, center.z, Math.PI * 0.5],
-        [eastWallX, center.z, -Math.PI * 0.5],
+      for (const [rx, rz, rotY] of [
+        [westWallX, center.z - 2.6, Math.PI * 0.5],
+        [westWallX, center.z + 2.6, Math.PI * 0.5],
+        [eastWallX, center.z - 2.6, -Math.PI * 0.5],
+        [eastWallX, center.z + 2.6, -Math.PI * 0.5],
       ]) {
-        const rel = createWallReliquary(mats);
-        rel.position.set(rx, 3.3, ry);
-        rel.rotation.y = rotY;
-        levelGroup.add(rel);
+        const alc = createWallAlcove(mats);
+        alc.position.set(rx, 0, rz);
+        alc.rotation.y = rotY;
+        levelGroup.add(alc);
+      }
+      if (r.kind === ROOM_KIND.ENTRANCE || r.kind === ROOM_KIND.BOSS) {
+        for (const sx of [-r.w * 0.36 * TILE_SIZE, r.w * 0.36 * TILE_SIZE]) {
+          const sarc = createSarcophagus(mats);
+          sarc.position.set(center.x + sx, 0, center.z + 1.8);
+          levelGroup.add(sarc);
+        }
+      }
+      if (r.kind === ROOM_KIND.BOSS) {
+        const bell = createShatteredBell(mats);
+        bell.position.set(center.x, WALL_HEIGHT + 0.6, center.z - 0.8);
+        levelGroup.add(bell);
+        const lavaDecal = new THREE.Mesh(
+          new THREE.PlaneGeometry(10.5, 10.5),
+          new THREE.MeshBasicMaterial({ map: textures.lavaRuneMap, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        lavaDecal.rotation.x = -Math.PI / 2;
+        lavaDecal.position.set(center.x, 0.035, center.z - 0.8);
+        levelGroup.add(lavaDecal);
       }
 
-      // Overflowing gold/chalice/gem treasure hoards in the Reliquary Vault!
+      // Overflowing gold/chalice/gem treasure hoards seated cleanly ON TOP of the octagonal dais tiers!
       if (r.kind === ROOM_KIND.VAULT) {
-        for (const [hx, hz] of [[-2.4, -3.6], [2.4, -3.6], [-4.4, -1.6], [3.8, -0.8]]) {
+        for (const [hx, hy, hz] of [
+          [-2.0, 0.72, -1.8], [2.0, 0.72, -1.8],
+          [-3.4, 0.36, -0.4], [3.4, 0.36, -0.4],
+          [-4.2, 0, 1.4], [4.0, 0, 1.2],
+        ]) {
           const hoard = createTreasureHoard(mats);
-          hoard.position.set(center.x + hx, 0, center.z + hz);
+          hoard.position.set(center.x + hx, hy, center.z + hz);
           levelGroup.add(hoard);
         }
       }
@@ -315,7 +361,7 @@ export function createWorld3D(canvas) {
         levelGroup.add(barrel);
       }
 
-      if (r.kind === ROOM_KIND.ENTRANCE || r.kind === ROOM_KIND.BOSS) {
+      if (r.kind === ROOM_KIND.ENTRANCE) {
         const chand = createChandelier(mats);
         chand.position.set(center.x, WALL_HEIGHT - 2.0, center.z - 0.8);
         levelGroup.add(chand);
@@ -355,19 +401,21 @@ export function createWorld3D(canvas) {
 
       for (const sh of r.moonShafts) {
         const pos = gridToWorld(sh.tx, sh.ty);
+        // Soft vertical-gradient volumetric god-ray (zero hard diagonal polygon cut!)
         const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(sh.radius, 12.2, 20, 1, true),
+          new THREE.ConeGeometry(sh.radius, 12.2, 24, 1, true),
           new THREE.MeshBasicMaterial({
+            map: textures.beamMap,
             color: sh.color,
             transparent: true,
-            opacity: r.kind === ROOM_KIND.VAULT ? 0.11 : 0.085,
+            opacity: r.kind === ROOM_KIND.VAULT ? 0.095 : 0.068,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
             side: THREE.DoubleSide,
           })
         );
-        cone.position.set(pos.x + 1.0, 5.2, pos.z - 0.8);
-        cone.rotation.z = 0.24;
+        cone.position.set(pos.x + 0.9, 5.1, pos.z - 0.8);
+        cone.rotation.z = 0.2;
         levelGroup.add(cone);
 
         const pool = new THREE.Mesh(
@@ -387,8 +435,11 @@ export function createWorld3D(canvas) {
 
       for (const c of r.chests) {
         const pos = gridToWorld(c.tx, c.ty);
+        const isVault = r.kind === ROOM_KIND.VAULT;
+        const cx = isVault ? (c.tx === r.cx ? pos.x : center.x + (c.tx < r.cx ? -1.8 : 1.8)) : pos.x;
+        const cz = isVault ? center.z - (c.tx === r.cx ? 3.2 : 2.1) : pos.z;
         const cm = createChestMesh(mats, c.opened);
-        cm.group.position.set(pos.x, 0, pos.z);
+        cm.group.position.set(cx, isVault ? 0.72 : 0, cz);
         levelGroup.add(cm.group);
         chestMeshes.set(`${c.tx},${c.ty}`, cm);
       }
@@ -447,8 +498,8 @@ export function createWorld3D(canvas) {
     if (p.attackTimer > 0) {
       const k = 1 - p.attackTimer / 0.28;
       hero.weaponPivot.rotation.y = -1.3 + k * 2.6;
-      slashMat.opacity = Math.sin(k * Math.PI) * 0.94;
-      slashArc.position.set(p.x + Math.sin(p.yaw) * 1.45, 1.38, p.z + Math.cos(p.yaw) * 1.45);
+      slashMat.opacity = Math.sin(k * Math.PI) * 0.86;
+      slashArc.position.set(p.x + Math.sin(p.yaw) * 1.45, 1.08, p.z + Math.cos(p.yaw) * 1.45);
       slashArc.rotation.z = -p.yaw + Math.PI * 0.5;
     } else {
       hero.weaponPivot.rotation.y = -0.35 + Math.sin(time * 2.4) * 0.05;

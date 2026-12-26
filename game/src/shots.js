@@ -42,8 +42,8 @@ export function stageShot(shotName, state, world3d) {
       goldDrop.z = heroW.z - 0.6;
     }
     world3d.setCamera(
-      { x: camAnchor.x + 1.1, y: 6.2, z: camAnchor.z + 2.8 },
-      { x: sightW.x, y: 1.4, z: sightW.z + 2.4 }
+      { x: camAnchor.x + 1.0, y: 5.5, z: camAnchor.z + 2.6 },
+      { x: sightW.x, y: 1.5, z: sightW.z + 2.0 }
     );
     return true;
   }
@@ -76,7 +76,7 @@ export function stageShot(shotName, state, world3d) {
     const slots = [
       [center.x - 1.5, center.z + 1.2, true],
       [center.x + 2.4, center.z - 0.8, false],
-      [center.x - 3.4, center.z - 1.4, true],
+      [center.x - 4.1, center.z - 1.6, true],
     ];
     p.x = center.x - 3.0;
     p.z = center.z + 3.2;
@@ -98,8 +98,8 @@ export function stageShot(shotName, state, world3d) {
     world3d.spawnBurst(center.x - 1.3, 1.4, center.z + 1.4, 0xffc852, 22, 4.4);
     world3d.spawnBurst(center.x - 1.8, 1.35, center.z + 1.6, 0x62f7e8, 14, 3.6);
     world3d.setCamera(
-      { x: center.x + 3.8, y: 6.4, z: center.z + 8.0 },
-      { x: center.x - 0.2, y: 1.5, z: center.z - 0.8 }
+      { x: center.x + 3.4, y: 5.6, z: center.z + 7.8 },
+      { x: center.x - 0.8, y: 1.4, z: center.z - 0.4 }
     );
     return true;
   }
@@ -137,8 +137,8 @@ export function stageShot(shotName, state, world3d) {
     world3d.spawnBurst(center.x, 1.8, center.z + 1.4, 0x5ff7e4, 18, 3.6);
     world3d.spawnBurst(center.x - 2.0, 1.3, center.z - 5.2, 0xffd65c, 16, 3.2);
     world3d.setCamera(
-      { x: center.x + 1.4, y: 6.2, z: center.z + 8.6 },
-      { x: center.x - 0.4, y: 1.5, z: center.z - 2.2 }
+      { x: center.x + 1.2, y: 5.4, z: center.z + 8.2 },
+      { x: center.x - 0.2, y: 2.1, z: center.z - 2.6 }
     );
     return true;
   }
@@ -184,13 +184,13 @@ export function stageShot(shotName, state, world3d) {
       a.yaw = Math.atan2(p.x - a.x, p.z - a.z);
       a.windupTimer = a.windupMax * 0.35;
     });
-    addLoot(state, 'gold', center.x + 2.8, center.z + 3.4, 45);
+    addLoot(state, 'gold', center.x + 3.6, center.z + 2.8, 45);
     addLoot(state, 'potion', center.x - 3.6, center.z + 2.6, 1);
     world3d.spawnBurst(p.x, 1.0, p.z, 0x4df5df, 22, 4.8);
     world3d.spawnBurst(center.x + 0.3, 2.3, center.z - 0.8, 0xff7034, 22, 5.2);
     world3d.setCamera(
-      { x: center.x + 2.6, y: 6.8, z: center.z + 10.6 },
-      { x: center.x, y: 1.75, z: center.z - 0.8 }
+      { x: center.x + 2.2, y: 5.9, z: center.z + 11.4 },
+      { x: center.x, y: 2.6, z: center.z - 1.0 }
     );
     return true;
   }
