@@ -36,21 +36,21 @@ export function createWorld3D(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.3;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x090d16);
-  scene.fog = new THREE.FogExp2(0x090d16, 0.024);
+  scene.background = new THREE.Color(0x141e32);
+  scene.fog = new THREE.FogExp2(0x141e32, 0.017);
 
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 110);
   const textures = createTextures(101);
   const mats = buildMaterials(textures);
 
-  // Moody dark-fantasy shadow contrast: low indigo twilight fill vs crisp moonlight key shadow!
-  const hemi = new THREE.HemisphereLight(0x4f78b8, 0x241610, 0.34);
+  // Hybrid v4 lighting: luminous cool-slate ambient + warm torch bounce + crisp soft shadows!
+  const hemi = new THREE.HemisphereLight(0x7fa8e8, 0x463226, 1.02);
   scene.add(hemi);
 
-  const moonDir = new THREE.DirectionalLight(0x7cb4f8, 0.72);
+  const moonDir = new THREE.DirectionalLight(0xa4ceff, 1.18);
   moonDir.position.set(-16, 26, -12);
   moonDir.castShadow = true;
   moonDir.shadow.mapSize.set(2048, 2048);
@@ -389,7 +389,7 @@ export function createWorld3D(canvas) {
           bz.group.add(em);
           embers.push(em);
         }
-        braziers.push({ ...bz, embers, phase: b.tx * 0.7 + b.ty * 1.3, baseIntensity: r.kind === ROOM_KIND.BOSS ? 19 : 14 });
+        braziers.push({ ...bz, embers, phase: b.tx * 0.7 + b.ty * 1.3, baseIntensity: r.kind === ROOM_KIND.BOSS ? 26 : 22 });
       }
 
       for (const bn of r.banners) {

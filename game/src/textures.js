@@ -27,8 +27,8 @@ export function createTextures(seed = 101) {
     const off = (r % 2) * 64;
     for (let k = -1; k <= 4; k++) {
       const px = k * 128 + off, py = r * 128;
-      const v = rng.int(40, 72);
-      fC.x.fillStyle = `rgb(${v},${v + rng.int(3, 9)},${v + rng.int(12, 22)})`;
+      const v = rng.int(62, 98);
+      fC.x.fillStyle = `rgb(${v},${v + rng.int(4, 11)},${v + rng.int(14, 24)})`;
       fC.x.fillRect(px + 4, py + 4, 120, 120);
       fC.x.strokeStyle = 'rgba(170,192,225,0.16)'; fC.x.lineWidth = 2;
       fC.x.strokeRect(px + 8, py + 8, 112, 112);
@@ -97,7 +97,7 @@ export function createTextures(seed = 101) {
   for (let r = 0; r < 8; r++) {
     const num = r === 0 || r === 7 ? 2 : 4, bw = 512 / num, off = (r % 2) * (bw * 0.5);
     for (let k = -1; k <= num; k++) {
-      const bx = k * bw + off, by = r * 64, b = rng.int(38, 70), w = rng.int(-2, 8);
+      const bx = k * bw + off, by = r * 64, b = rng.int(60, 94), w = rng.int(-2, 9);
       wC.x.fillStyle = `rgb(${b + w},${b + 2},${b + 13})`; wC.x.fillRect(bx + 3, by + 3, bw - 6, 58);
       wC.x.fillStyle = 'rgba(210,198,176,0.08)'; wC.x.fillRect(bx + 3, by + 3, bw - 6, 6);
       const bv = rng.int(160, 240);
